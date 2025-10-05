@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DrinkFlow - Controle de Bebidas</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            border-radius: 2px;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(255, 107, 107, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            font-weight: 300;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .section {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            color: #f1f5f9;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        .form-input::placeholder {
+            color: #64748b;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #48dbfb, #0abde3);
+            box-shadow: 0 4px 15px rgba(72, 219, 251, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 8px 25px rgba(72, 219, 251, 0.4);
+        }
+
+        .products-list {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .products-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .products-list::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 3px;
+        }
+
+        .products-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 107, 107, 0.5);
+            border-radius: 3px;
+        }
+
+        .product-item {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .product-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border-color: rgba(255, 107, 107, 0.3);
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .product-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            margin: 0;
+        }
+
+        .product-emoji {
+            font-size: 1.5rem;
+        }
+
+        .product-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .stock-low {
+            color: #ff6b6b;
+        }
+
+        .stock-medium {
+            color: #feca57;
+        }
+
+        .stock-high {
+            color: #48dbfb;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            flex: 1;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff3838, #ff1744);
+            box-shadow: 0 4px 15px rgba(255, 56, 56, 0.3);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 8px 25px rgba(255, 56, 56, 0.4);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #64748b;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #f1f5f9;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 107, 107, 0.3);
+            border-radius: 50%;
+            animation: float 6s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .logo {
+                font-size: 2rem;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .product-info {
+                grid-template-columns: 1fr;
+            }
+
+            .product-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-particles" id="particles"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="logo">🍸 DrinkFlow</h1>
+            <p class="subtitle">Controle Inteligente de Bebidas & Coquetéis</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-icon">🍾</span>
+                <div class="stat-number" id="totalProducts">0</div>
+                <div class="stat-label">Produtos</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">📦</span>
+                <div class="stat-number" id="totalStock">0</div>
+                <div class="stat-label">Estoque Total</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">📊</span>
+                <div class="stat-number" id="totalSold">0</div>
+                <div class="stat-label">Vendas Hoje</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">💰</span>
+                <div class="stat-number" id="totalRevenue">R$ 0</div>
+                <div class="stat-label">Faturamento</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="section">
+                <h2 class="section-title">
+                    <span>🍹</span>
+                    Adicionar Produto
+                </h2>
+                
+                <form id="productForm">
+                    <div class="form-group">
+                        <label class="form-label">Nome da Bebida</label>
+                        <input type="text" class="form-input" id="productName" placeholder="Ex: Caipirinha, Whisky, Cerveja..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Categoria</label>
+                        <select class="form-select" id="productCategory" required>
+                            <option value="">Selecione uma categoria</option>
+                            <option value="🍺">🍺 Cervejas</option>
+                            <option value="🍷">🍷 Vinhos</option>
+                            <option value="🥃">🥃 Destilados</option>
+                            <option value="🍸">🍸 Coquetéis</option>
+                            <option value="🥤">🥤 Drinks</option>
+                            <option value="🍾">🍾 Espumantes</option>
+                            <option value="☕">☕ Sem Álcool</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Estoque Inicial</label>
+                        <input type="number" class="form-input" id="productStock" placeholder="Quantidade em estoque" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Preço Unitário (R$)</label>
+                        <input type="number" class="form-input" id="productPrice" placeholder="0,00" step="0.01" min="0" required>
+                    </div>
+
+                    <button type="submit" class="btn">
+                        ✨ Adicionar Produto
+                    </button>
+                </form>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">
+                    <span>📋</span>
+                    Produtos Cadastrados
+                </h2>
+                
+                <div class="products-list" id="productsList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🍸</div>
+                        <p>Nenhum produto cadastrado ainda.<br>Adicione sua primeira bebida!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Saída -->
+    <div class="modal" id="saleModal">
+        <div class="modal-content">
+            <h3 class="modal-title">Registrar Saída</h3>
+            <div class="form-group">
+                <label class="form-label">Quantidade</label>
+                <input type="number" class="form-input" id="saleQuantity" placeholder="Quantas unidades?" min="1">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary btn-small" onclick="closeSaleModal()">Cancelar</button>
+                <button class="btn btn-small" onclick="confirmSale()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let products = JSON.parse(localStorage.getItem('drinkflow_products')) || [];
+        let currentProductId = null;
+
+        // Inicializar partículas flutuantes
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const colors = ['rgba(255, 107, 107, 0.3)', 'rgba(254, 202, 87, 0.3)', 'rgba(72, 219, 251, 0.3)', 'rgba(255, 159, 243, 0.3)'];
+            
+            setInterval(() => {
+                if (container.children.length < 20) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    particle.style.animationDelay = Math.random() * 2 + 's';
+                    particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                    container.appendChild(particle);
+                    
+                    setTimeout(() => {
+                        if (particle.parentNode) {
+                            particle.parentNode.removeChild(particle);
+                        }
+                    }, 8000);
+                }
+            }, 500);
+        }
+
+        // Salvar no localStorage
+        function saveProducts() {
+            localStorage.setItem('drinkflow_products', JSON.stringify(products));
+            updateStats();
+            renderProducts();
+        }
+
+        // Atualizar estatísticas
+        function updateStats() {
+            const totalProducts = products.length;
+            const totalStock = products.reduce((sum, product) => sum + product.stock, 0);
+            const totalSold = products.reduce((sum, product) => sum + product.sold, 0);
+            const totalRevenue = products.reduce((sum, product) => sum + (product.sold * product.price), 0);
+
+            document.getElementById('totalProducts').textContent = totalProducts;
+            document.getElementById('totalStock').textContent = totalStock;
+            document.getElementById('totalSold').textContent = totalSold;
+            document.getElementById('totalRevenue').textContent = `R$ ${totalRevenue.toFixed(2)}`;
+        }
+
+        // Renderizar produtos
+        function renderProducts() {
+            const container = document.getElementById('productsList');
+            
+            if (products.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🍸</div>
+                        <p>Nenhum produto cadastrado ainda.<br>Adicione sua primeira bebida!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = products.map(product => {
+                const stockClass = product.stock <= 5 ? 'stock-low' : product.stock <= 20 ? 'stock-medium' : 'stock-high';
+                
+                return `
+                    <div class="product-item">
+                        <div class="product-header">
+                            <h3 class="product-name">${product.name}</h3>
+                            <span class="product-emoji">${product.category}</span>
+                        </div>
+                        
+                        <div class="product-info">
+                            <div class="info-item">
+                                <div class="info-label">Estoque</div>
+                                <div class="info-value ${stockClass}">${product.stock}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Vendidos</div>
+                                <div class="info-value">${product.sold}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="product-actions">
+                            <button class="btn btn-secondary btn-small" onclick="openSaleModal('${product.id}')">
+                                📤 Registrar Saída
+                            </button>
+                            <button class="btn btn-danger btn-small" onclick="deleteProduct('${product.id}')">
+                                🗑️ Excluir
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Adicionar produto
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('productName').value;
+            const category = document.getElementById('productCategory').value;
+            const stock = parseInt(document.getElementById('productStock').value);
+            const price = parseFloat(document.getElementById('productPrice').value);
+            
+            const product = {
+                id: Date.now().toString(),
+                name,
+                category,
+                stock,
+                price,
+                sold: 0,
+                createdAt: new Date().toISOString()
+            };
+            
+            products.push(product);
+            saveProducts();
+            
+            // Limpar formulário
+            this.reset();
+            
+            // Feedback visual
+            const button = this.querySelector('button');
+            const originalText = button.textContent;
+            button.textContent = '✅ Produto Adicionado!';
+            button.style.background = 'linear-gradient(135deg, #00b894, #00a085)';
+            
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.style.background = 'linear-gradient(135deg, #ff6b6b, #ee5a52)';
+            }, 2000);
+        });
+
+        // Abrir modal de venda
+        function openSaleModal(productId) {
+            currentProductId = productId;
+            const product = products.find(p => p.id === productId);
+            document.getElementById('saleQuantity').max = product.stock;
+            document.getElementById('saleQuantity').value = 1;
+            document.getElementById('saleModal').classList.add('show');
+        }
+
+        // Fechar modal de venda
+        function closeSaleModal() {
+            document.getElementById('saleModal').classList.remove('show');
+            currentProductId = null;
+        }
+
+        // Confirmar venda
+        function confirmSale() {
+            const quantity = parseInt(document.getElementById('saleQuantity').value);
+            const product = products.find(p => p.id === currentProductId);
+            
+            if (quantity > 0 && quantity <= product.stock) {
+                product.stock -= quantity;
+                product.sold += quantity;
+                saveProducts();
+                closeSaleModal();
+            }
+        }
+
+        // Excluir produto
+        function deleteProduct(productId) {
+            if (confirm('Tem certeza que deseja excluir este produto?')) {
+                products = products.filter(p => p.id !== productId);
+                saveProducts();
+            }
+        }
+
+        // Fechar modal ao clicar fora
+        document.getElementById('saleModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSaleModal();
+            }
+        });
+
+        // Inicializar aplicação
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            updateStats();
+            renderProducts();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'989c975831dcfbae',t:'MTc1OTY2Mzg3MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
